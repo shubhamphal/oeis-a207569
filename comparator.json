@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA207569.odd_habiro_identity",
+    "OeisA207569.weighted_inv_habiro_telescoping",
+    "OeisA207569.mock_theta_phi_telescoping",
+    "OeisA207569.unimodal_habiro_duality",
+    "OeisA207569.bopr_rank_parity_finite_duality",
+    "OeisA207569.bala_g1_eq_g2_finite",
+    "OeisA207569.five_series_eq_at_odd_root_of_unity",
+    "OeisA207569.three_series_eq_at_doubly_even_root_of_unity",
+    "OeisA207569.bala_conjectures_formal_int",
+    "OeisA207569.bala_a207569_conjectures",
+    "OeisA207569.bala_a215066_egf_conjecture",
+    "OeisA207569.rogers_mod24_false_theta",
+    "OeisA207569.a207569_stirling_bridge",
+    "OeisA207569.a215066_shifted_gauss_and_totient",
+    "OeisA207569.eulerMod24_recurrence",
+    "OeisA207569.a207569_and_a215066_initial_values"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

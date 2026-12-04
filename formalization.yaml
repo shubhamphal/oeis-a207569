@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Universal Finite Habiro Identities, Two-Parameter Unimodal Duality, and Peter Bala's Generating-Function Conjectures for OEIS A207569"
+  description: >-
+    Self-contained Lean 4 proof of Peter Bala's three generating-function
+    conjectures (December 4, 2020 and January 29, 2021) on OEIS sequence
+    A207569 (introduced by Paul D. Hanna on February 18, 2012) and his
+    companion January 28, 2021 exponential-generating-function conjecture on
+    OEIS sequence A215066, together with the companion 12-page AMS LaTeX paper
+    in paper/oeis_a207569.tex. Establishes a universal all-N finite
+    odd-cyclotomic Habiro identity and two finite telescopings over any
+    commutative ring R and unit q, plus a universal all-N two-parameter finite
+    unimodal-rank Habiro duality over any units x, p in R (specializing to a
+    finite Habiro form of Bryson-Ono-Pitman-Rhoades rank-parity duality and to
+    Bala's squared-product strongly-unimodal series). Deduces odd and
+    doubly-even root-of-unity coincidences, proves all A207569 and A215066
+    formal power series identities over Z and Q with sharp truncation bounds,
+    and formalizes the modulus-24 Rogers pentagonal false-theta expansion, the
+    bidirectional Stirling bridge between A207569 and A215066, the modulus-24
+    Euler coefficient recurrence, the shifted Gauss and sharp Euler-totient
+    congruences for A215066 (after Zarelua and Kallat), and initial values.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.CO", "math.CA"]
+  msc2020: ["11B65", "33D15", "05A15", "05A17", "11F37"]
+
+sources:
+  - title: "Universal Finite Habiro Identities, Two-Parameter Unimodal Duality, and Peter Bala's Generating-Function Conjectures for OEIS A207569"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/oeis_a207569.tex"
+    relationship: "other"
+    note: "Elementary universal commutative-ring finite Habiro identities with explicit cyclotomic-ideal remainders resolving Peter Bala's three A207569 generating-function conjectures and his January 28, 2021 A215066 exponential-generating-function conjecture, together with odd and doubly-even root-of-unity coincidences, modulus-24 Rogers false-theta expansion, bidirectional Stirling bridge, modulus-24 Euler recurrence, and mechanized Stirling-Gauss and Euler-totient congruences; formalized in OeisA207569.lean with companion paper paper/oeis_a207569.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Sequence A207569: G.f.: Sum_{n>=0} Product_{k=1..n} ((1+x)^(2*k-1) - 1)."
+    authors:
+      - "Paul D. Hanna"
+      - "Peter Bala"
+    type: "website"
+    location: "https://oeis.org/A207569"
+    relationship: "background"
+    note: "Source OEIS entry A207569 (authored by Paul D. Hanna on February 18, 2012, with May 15, 2017 mock-theta generating function and the three open conjectural generating functions posted by Peter Bala on December 4, 2020 and January 29, 2021)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Sequence A215066: Expansion of e.g.f.: Sum_{n>=0} Product_{k=1..n} (exp((2*k-1)*x) - 1)."
+    authors:
+      - "Paul D. Hanna"
+      - "Peter Bala"
+    type: "website"
+    location: "https://oeis.org/A215066"
+    relationship: "background"
+    note: "Companion OEIS entry A215066 (authored by Paul D. Hanna on August 1, 2012, with open January 28, 2021 conjectural exponential generating function and October 11, 2026 congruence notes by Peter Bala)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete self-contained proof in OeisA207569 of all sixteen exported
+    theorems, covering the universal odd-cyclotomic finite Habiro identity,
+    the weighted-inverse and mock-theta finite telescopings, the universal
+    two-parameter finite unimodal-rank Habiro duality and its specializations
+    to Bryson-Ono-Pitman-Rhoades rank-parity duality and Bala's G_1 - G_2
+    identity, the five-series odd and three-series doubly-even root-of-unity
+    coincidences, the formal-unit transfer over Z[[X]] and proofs of all three
+    A207569 conjectures over Q[[X]] and the January 28, 2021 A215066
+    conjecture over Q[[t]], the modulus-24 Rogers false-theta identity, the
+    bidirectional Stirling bridge, the shifted Gauss and sharp Euler-totient
+    congruences for A215066, the modulus-24 Euler recurrence, and certified
+    initial values of A207569, A215066, and E_{2j}.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 1 hour end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from OEIS sequence A207569 (February 18, 2012; open generating-function conjectures posted December 4, 2020 and January 29, 2021) and companion OEIS A215066 (January 28, 2021); formalized directly over seven Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the universal commutative-ring odd-cyclotomic and two-parameter unimodal-rank finite Habiro identities, root-of-unity and formal-unit transfers, modulus-24 Rogers false-theta proof, Stirling bridge, Euler recurrence, and congruence proofs, formalized OeisA207569.lean, and prepared paper/oeis_a207569.tex."
+
+fidelity:
+  divergences: >-
+    None. All twenty-six public definitions are tactic-free and match the
+    exact formal power series definitions of OEIS A207569, OEIS A215066, Peter
+    Bala's generating functions G_1 through G_4 with sharp coefficient
+    stabilization bounds (K >= 2 * m for G_1 and G_3; K >= m for G_2 and G_4),
+    the period-24 character psi_24, positive modulus-24 Euler coefficients of
+    (cos(5 * X) + cos X) / cos(6 * X), and Stirling numbers of both kinds; all
+    sixteen theorem signatures are tactic-free and use only propext,
+    Classical.choice, and Quot.sound.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel, strict Mathlib standard linters, leanchecker, and comparator across all sixteen exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity check against OEIS A207569 and OEIS A215066, independent symbolic verification of Tables 1 and 2 and all generating-function and false-theta identities, and programmatic declaration-level alignment check against paper/oeis_a207569.tex."
+
+alignment:
+  namespace: "OeisA207569"
+  statements:
+    - source: "Theorem 1.1, eq. (1) (paper/oeis_a207569.tex); universal odd-cyclotomic finite Habiro identity"
+      lean: "OeisA207569.odd_habiro_identity"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the all-N finite odd-cyclotomic Habiro identity for G_{0,N}(q) - G_{1,2N+1}(q) over any commutative ring R and unit q."
+    - source: "Theorem 1.1, eq. (2) left (paper/oeis_a207569.tex); weighted-inverse finite telescoping"
+      lean: "OeisA207569.weighted_inv_habiro_telescoping"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the exact all-N finite telescoping relating Bala's weighted-inverse series G_3 to G_1 over any commutative ring."
+    - source: "Theorem 1.1, eq. (2) right (paper/oeis_a207569.tex); third-order mock-theta finite telescoping"
+      lean: "OeisA207569.mock_theta_phi_telescoping"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the exact all-N finite telescoping relating the third-order mock-theta series G_4 to G_0 over any commutative ring."
+    - source: "Theorem 1.2, eq. (3) (paper/oeis_a207569.tex); universal two-parameter finite unimodal-rank Habiro duality"
+      lean: "OeisA207569.unimodal_habiro_duality"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the all-N two-parameter finite unimodal-rank Habiro duality over any commutative ring R and units x, p."
+    - source: "Theorem 1.2(a) (paper/oeis_a207569.tex); finite Bryson-Ono-Pitman-Rhoades rank-parity duality"
+      lean: "OeisA207569.bopr_rank_parity_finite_duality"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the finite all-N Habiro form of the Bryson-Ono-Pitman-Rhoades rank-parity duality at x = -1."
+    - source: "Theorem 1.2(b) (paper/oeis_a207569.tex); finite identity between Bala's G_1 and G_2"
+      lean: "OeisA207569.bala_g1_eq_g2_finite"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the finite all-N Habiro identity linking G_1 and the squared-product strongly-unimodal series G_2 at (x, p) = (1, -q)."
+    - source: "Theorem 1.3(1) (paper/oeis_a207569.tex); odd root-of-unity coincidence of G_0 through G_4"
+      lean: "OeisA207569.five_series_eq_at_odd_root_of_unity"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves coincidence of G_0, G_1, G_2, G_3, and G_4 at any unit q satisfying q^(2M+1) = 1 with M <= N."
+    - source: "Theorem 1.3(2) (paper/oeis_a207569.tex); doubly-even root-of-unity coincidence of G_1, G_2, and G_3"
+      lean: "OeisA207569.three_series_eq_at_doubly_even_root_of_unity"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves coincidence of G_1, G_2, and G_3 at any unit q satisfying q^(2M) = -1 with 1 <= M and 2M - 1 <= N."
+    - source: "Theorem 1.3(3) (paper/oeis_a207569.tex); integral formal-unit transfer in Z[[X]]"
+      lean: "OeisA207569.bala_conjectures_formal_int"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves coefficient equality of G_0, G_1, G_2, G_3, and G_4 in Z[[X]] for every formal unit q with constant term 1."
+    - source: "Theorem 1.3(3) (paper/oeis_a207569.tex); resolution of Peter Bala's OEIS A207569 conjectures"
+      lean: "OeisA207569.bala_a207569_conjectures"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves Peter Bala's December 4, 2020 and January 29, 2021 OEIS A207569 generating-function conjectures (plus G_4 and integrality)."
+    - source: "Theorem 1.3(4) (paper/oeis_a207569.tex); resolution of Peter Bala's OEIS A215066 conjecture"
+      lean: "OeisA207569.bala_a215066_egf_conjecture"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves Peter Bala's January 28, 2021 OEIS A215066 exponential-generating-function conjecture (plus G_2(e^t) and G_3(e^t))."
+    - source: "Theorem 1.4(1) (paper/oeis_a207569.tex); modulus-24 Rogers pentagonal false-theta identity"
+      lean: "OeisA207569.rogers_mod24_false_theta"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves the pentagonal and psi_24 modulus-24 false-theta identities for 1 + sum_{n>=0} u^(n+1) prod_{k=1}^n (1 + (-u)^k) on |u| < 1."
+    - source: "Theorem 1.4(2) (paper/oeis_a207569.tex); bidirectional Stirling bridge between A207569 and A215066"
+      lean: "OeisA207569.a207569_stirling_bridge"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves both directions of the Stirling-number transformation relating a(m) (OEIS A207569) and b(m) (OEIS A215066)."
+    - source: "Theorem 1.4(4) (paper/oeis_a207569.tex); shifted Gauss and sharp Euler-totient congruences for A215066"
+      lean: "OeisA207569.a215066_shifted_gauss_and_totient"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves integrality, all-prime shifted Gauss congruences, and sharp Euler-totient congruences for OEIS A215066 (after Zarelua and Kallat)."
+    - source: "Theorem 1.4(3) (paper/oeis_a207569.tex); modulus-24 Euler coefficient recurrence"
+      lean: "OeisA207569.eulerMod24_recurrence"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves E_0 = 2 and the all-j recurrence for the even Taylor coefficients of (cos(5 * X) + cos X) / cos(6 * X)."
+    - source: "Theorem 1.4(3) and Table 2 (paper/oeis_a207569.tex); certified initial values of A207569, A215066, and E_{2j}"
+      lean: "OeisA207569.a207569_and_a215066_initial_values"
+      module: "OeisA207569"
+      status: "proved"
+      note: "Proves initial values a(0)..a(5), b(0)..b(3), E_0..E_6, and 2 * b(m) = 24^(-m) * sum_{j<=m} C(m, j) * E_{2j} for 0 <= m <= 3."

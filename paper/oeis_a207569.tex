@@ -1,0 +1,804 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\leandecl}[2]{\texttt{#1} (line~#2)}
+\raggedbottom
+
+\title[Universal Habiro Identities and OEIS A207569]{Universal Finite Habiro Identities, Two-Parameter\\Unimodal Duality, and Peter Bala's\\Generating-Function Conjectures for OEIS A207569}
+
+\author{Shubham Milind Phal}
+
+\subjclass[2020]{Primary 11B65, 33D15; Secondary 05A15, 05A17, 11F37.}
+\keywords{Habiro ring, cyclotomic completions, strongly unimodal sequences, mock theta functions, false theta series, quantum modular forms, Stirling numbers, Gauss congruences}
+
+\begin{document}
+
+\begin{abstract}
+Consider the odd-cyclotomic series $G_0(q) = \sum_{n \ge 0} \prod_{k=1}^{n} (q^{2k-1} - 1)$
+and let $(a(m))_{m \ge 0}$ be the integer sequence defined by
+$G_0(1 + X) = \sum_{m \ge 0} a(m) X^m \in \mathbb{Z}[[X]]$, entry A207569 in the
+On-Line Encyclopedia of Integer Sequences ($1, 1, 3, 18, 151, 1640, 21825, \ldots$). In 2020 and
+2021, Peter Bala conjectured that $G_0(1 + X)$ equals three further formal power series:
+$G_1(1 + X) = \sum_{n \ge 0} (-1)^n \prod_{k=1}^{n} (1 + (-(1 + X)^{-1})^k)$, the strongly-unimodal
+series
+$G_2(1 + X) = \sum_{n \ge 0} (-1)^n (1 + X)^{n+1} \prod_{k=1}^{n} (1 + (-1)^k (1 + X)^k)^2$, and
+$G_3(1 + X) = \frac{1}{2} (1 + \sum_{n \ge 0} (1 + X)^{-(n+1)}
+\prod_{k=1}^{n} (1 + (-1)^k (1 + X)^{-k}))$, alongside his 2017 mock-theta relation $G_0(1 + X) = G_4(1 + X)$ where
+$G_4(q) = \frac{1}{2} (1 + \sum_{n \ge 0} q^{2n+1} \prod_{k=1}^{n} (q^{2k-1} - 1))$, and he
+posed the companion exponential-generating-function conjecture $G_0(e^t) = G_1(e^t)$ for
+OEIS A215066 ($b(m) = m! [t^m] G_0(e^t)$). We prove all three A207569 conjectures in
+$\mathbb{Z}[[X]]$ and $\mathbb{Q}[[X]]$ (with sharp truncation bounds) and the A215066
+exponential-generating-function conjecture in $\mathbb{Q}[[t]]$ by establishing two elementary,
+all-$N$ finite identities over any commutative ring $R$ with explicit Habiro-ideal
+remainders: (i) an odd-cyclotomic identity writing $G_{0, N}(q) - G_{1, 2N+1}(q)$ as an
+explicit multiple of $\prod_{k=1}^{N+1} (q^{2k-1} - 1)$, paired with exact finite telescopings
+linking $G_3$ to $G_1$ and $G_4$ to $G_0$; and (ii) a two-parameter finite unimodal-rank duality
+over any units $x, p \in R^\times$ with remainder divisible by $\prod_{k=1}^{N+1} (1 + x p^k)$,
+specializing at $(x, p) = (1, -q)$ to $G_1 - G_2$ and at $x = -1$ to a finite Habiro form of the
+Bryson--Ono--Pitman--Rhoades rank-parity duality. We deduce agreement of $G_0, \ldots, G_4$ at
+all odd roots of unity and of $G_1, G_2, G_3$ at all doubly-even roots obeying $q^{2M} = -1$,
+establish the modulus-$24$ Rogers pentagonal false-theta expansion of $2 G_3(q)$ for $|q| > 1$,
+the bidirectional Stirling bridge between $a(m)$ and $b(m)$, and the recurrence for the
+modulus-$24$ Euler numbers $E_{2j} = (2j)! [X^{2j}] ((\cos(5X) + \cos X) / \cos(6X))$
+governing $b(m)$, and give a self-contained mechanized verification of the shifted Gauss and
+sharp Euler-totient congruences for $b(m)$. All results are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Sequence A207569 and Peter Bala's conjectures}
+
+For a formal parameter $q$, consider the five $q$-hypergeometric series
+\begin{align*}
+G_0(q) &= \sum_{n=0}^{\infty} \prod_{k=1}^{n} (q^{2k-1} - 1), \\
+G_1(q) &= \sum_{n=0}^{\infty} (-1)^n \prod_{k=1}^{n} \bigl(1 + (-q^{-1})^k\bigr), \\
+G_2(q) &= \sum_{n=0}^{\infty} (-1)^n q^{n+1} \prod_{k=1}^{n} \bigl(1 + (-1)^k q^k\bigr)^2, \\
+G_3(q) &= \frac{1}{2} \left(1 + \sum_{n=0}^{\infty} q^{-(n+1)}
+  \prod_{k=1}^{n} \bigl(1 + (-1)^k q^{-k}\bigr)\right), \\
+G_4(q) &= \frac{1}{2} \left(1 + \sum_{n=0}^{\infty} q^{2n+1}
+  \prod_{k=1}^{n} (q^{2k-1} - 1)\right).
+\end{align*}
+Under the substitution $q = 1 + X$ in the formal power series ring $\mathbb{Z}[[X]]$ (with
+$q^{-1} = (1 + X)^{-1} = \sum_{j \ge 0} (-X)^j \in \mathbb{Z}[[X]]$), all five series converge in
+the $(X)$-adic topology with distinct rates of coefficient stabilization:
+\begin{itemize}[leftmargin=2em]
+\item In $G_0(1 + X)$ and $G_4(1 + X)$, every factor $(1 + X)^{2k-1} - 1$ is divisible by $X$,
+  so the $n$-th product lies in $X^n \mathbb{Z}[[X]]$ and the coefficient of $X^m$ stabilizes for
+  all partial sums $\sum_{n=0}^{K}$ with $K \ge m$.
+\item In $G_1(1 + X)$ and $G_3(1 + X)$, each odd-indexed factor $1 - (1 + X)^{-(2j+1)}$ is
+  divisible by $X$ whereas each even-indexed factor $1 + (1 + X)^{-(2j+2)} \equiv 2 \pmod{X}$ is
+  not, so the $n$-th product has exact $(X)$-adic order $\lceil n / 2 \rceil = \lfloor (n + 1) / 2
+  \rfloor$, and $[X^m]$ stabilizes for all partial sums $\sum_{n=0}^{K}$ with $K \ge 2m$ (sharply:
+  the $n = 2m$ summand contributes $2^m \prod_{j=0}^{m-1} (2j + 1) \ne 0$ to $[X^m]$).
+\item In $G_2(1 + X)$, squaring every odd-indexed factor doubles the $(X)$-adic order to
+  $2 \lceil n / 2 \rceil \ge n$, so $[X^m]$ already stabilizes for all partial sums
+  $\sum_{n=0}^{K}$ with $K \ge m$.
+\end{itemize}
+
+Expanding $G_0(1 + X) = \sum_{m=0}^{\infty} a(m) X^m \in \mathbb{Z}[[X]]$ defines the integer
+sequence A207569 in the On-Line Encyclopedia of Integer Sequences, introduced by Paul D.~Hanna on
+February~18, 2012~\cite{Han12a} (and extended to $201$ terms by Michael De Vlieger):
+\[
+(a(m))_{m=0}^{10}
+  = (1,\, 1,\, 3,\, 18,\, 151,\, 1640,\, 21825,\, 343763,\, 6253234,\, 128993019,\, 2975165831).
+\]
+On May~15, 2017, Peter Bala observed in~\cite{Han12a} that $G_0(1 + X) = G_4(1 + X)$, connecting
+A207569 to Ramanujan's third-order mock theta function
+$\phi(q) = \sum_{n \ge 0} q^{n^2} / (-q^2; q^2)_n$ (OEIS A053250), which satisfies
+$\phi(q) = 2 G_4(q)$ in the odd-cyclotomic Habiro regime (Fine~\cite{Fin88} and Folsom, Ono, and
+Rhoades~\cite{FOR13,FOR14}). Subsequently, Peter Bala recorded three open conjectural generating
+functions for A207569 in~\cite{Han12a}:
+\[
+G_1(1 + X) = \sum_{m=0}^{\infty} a(m) X^m \qquad \text{(December 4, 2020)},
+\]
+\[
+G_2(1 + X) = \sum_{m=0}^{\infty} a(m) X^m \quad \text{and} \quad
+G_3(1 + X) = \sum_{m=0}^{\infty} a(m) X^m \qquad \text{(January 29, 2021)}.
+\]
+Here $G_2(q) = -U(1; -q)$, where
+$U(x; p) = \sum_{n \ge 0} p^{n+1} \prod_{k=1}^{n} (1 + x p^k)(1 + x^{-1} p^k)$ is the
+two-variable rank generating function of strongly unimodal sequences: at $x = 1$,
+$U(1; p) = \sum_{n \ge 0} p^{n+1} (-p; p)_n^2$ enumerates strongly unimodal sequences of weight
+$n$ (OEIS A059618), while at $x = -1$, $U(-1; p) = \sum_{n \ge 0} p^{n+1} (p; p)_n^2$ is the
+rank-parity generating function studied by Bryson, Ono, Pitman, and Rhoades~\cite{BOPR12}.
+
+In the closely linked entry A215066, introduced by Paul D.~Hanna on August~1,
+2012~\cite{Han12b}, one substitutes $q = e^t$ rather than $q = 1 + X$ to obtain the exponential
+generating function
+\[
+G_0(e^t) = \sum_{m=0}^{\infty} b(m) \frac{t^m}{m!}
+  = 1 + t + 7 \frac{t^2}{2!} + 127 \frac{t^3}{3!} + 4315 \frac{t^4}{4!}
+    + 235831 \frac{t^5}{5!} + \dotsb.
+\]
+On January~28, 2021, Peter Bala posed the companion open conjecture in~\cite{Han12b} that
+\[
+G_1(e^t) = \sum_{n=0}^{\infty} (-1)^n \prod_{k=1}^{n} \bigl(1 + (-1)^k e^{-kt}\bigr)
+  = \sum_{m=0}^{\infty} b(m) \frac{t^m}{m!} \qquad \text{in } \mathbb{Q}[[t]].
+\]
+For the asymptotic growth of A207569, Vaclav Kotesovec (May~6, 2014 in~\cite{Han12a}) gave
+$a(n) \sim \sqrt{12} \cdot 24^n n^n / (e^{n + \pi^2/48} \pi^{2n+1})$ (alongside the corresponding
+asymptotic for $b(n)$ on May~4, 2014 in~\cite{Han12b}), and Hwang and Jin~\cite[Appendix
+Section~A.3]{HJ21} established the leading saddle-point asymptotics of both A207569 and A215066
+within their general analytic treatment of Fishburn-type series, without addressing Bala's
+2020--2021 generating-function conjectures.
+
+\subsection{Relation to quantum \texorpdfstring{$q$}{q}-series, cyclotomic completions, and prior work}
+
+It is instructive to place Bala's conjectures in the context of quantum modular forms and Habiro's
+cyclotomic completions~\cite{Hab02,Hab04}. Bryson, Ono, Pitman, and
+Rhoades~\cite[Theorem~1.1]{BOPR12} proved that at every root of unity $\zeta$, the quantum
+rank-parity function $U(-1; \zeta)$ coincides with the dual Kontsevich--Zagier series
+$\sum_{n \ge 0} (\zeta^{-1}; \zeta^{-1})_n$ (building on Zagier's strange identity~\cite{Zag01}),
+and deduced the equality of $U(-1; 1 - X)$ with the Kontsevich--Zagier expansion around $q = 1$.
+Two-variable and Bailey-pair generalizations at roots of unity were subsequently developed by
+Folsom, Ki, Truong Vu, and Yang~\cite{FKVY17}, Hikami and Lovejoy~\cite{HL15}, and
+Lovejoy~\cite{Lov12,Lov21}. In particular, Folsom, Ki, Truong Vu, and Yang~\cite{FKVY17}
+established a two-variable root-of-unity duality between $U(-x; p)$ and its companion
+$F(x, p^{-1})$ at primitive $k$-th roots of unity $p$ (which at $x = -1$ and $p = -\zeta$ equates
+$G_1(\zeta)$ and $G_2(\zeta)$ at roots of unity of even order $k$), while Lovejoy's
+conjugate-Bailey-pair $q$-series identity~\cite[eq.~(2.53)]{Lov21} (see
+also~\cite[eqs.~(1.18) and (2.45)]{Lov21}) specialized to $z = -1$ yields the equality
+$G_0(\zeta) = G_1(\zeta)$ at odd roots of unity $\zeta$ after pairing consecutive summands
+$(2n, 2n + 1)$. By Habiro's structure theory of cyclotomic completions of polynomial
+rings~\cite{Hab04}, agreement at infinitely many prime-power roots of unity implies formal Taylor
+agreement at $q = 1$, although executing that indirect transfer requires $p$-adic cyclotomic
+injectivity arguments.
+
+Our contribution in Sections~\ref{sec:odd}--\ref{sec:bala} bypasses $p$-adic Habiro injectivity,
+Bailey chains, and analytic continuation altogether: we prove two elementary, finite all-$N$
+identities (Theorems~\ref{thm:odd} and~\ref{thm:unimodal}) valid over every commutative ring $R$
+and arbitrary units $q, x, p \in R^\times$, in which the finite-truncation discrepancies are
+exhibited explicitly as elements of the principal ideals $(\prod_{k=1}^{N+1} (q^{2k-1} - 1))$ and
+$(\prod_{k=1}^{N+1} (1 + x p^k))$ respectively. Each identity has a short inductive telescoping
+proof, yields both the root-of-unity evaluations (including the doubly-even order-$4m$ coincidence
+$G_1(\zeta) = G_2(\zeta) = G_3(\zeta)$ where $G_0(\zeta)$ fails to terminate) and the formal
+$(X)$-adic identities in $\mathbb{Z}[[X]]$ in a single substitution $q = 1 + X$, and directly
+resolves all three of Peter Bala's open A207569 conjectures as well as his open January~28, 2021
+A215066 exponential-generating-function conjecture (along with the companion expansions $G_2(e^t)$
+and $G_3(e^t)$).
+
+In Section~\ref{sec:false-theta}, we connect these algebraic identities to the analytic and
+arithmetic theory of A215066 and A207569. On $|q| > 1$ (setting $u = q^{-1}$ with $|u| < 1$),
+Bala's series $2 G_3(q)$ equals a classical modulus-$24$ pentagonal false theta function of
+Rogers~\cite{Rog17}, explaining via Zagier's radial-limit method~\cite{Zag01} the modulus-$24$
+Euler-number closed form
+\[
+2 b(m) = \frac{1}{24^m} \sum_{j=0}^{m} \binom{m}{j} E_{2j}, \qquad
+\frac{\cos(5X) + \cos(X)}{\cos(6X)} = \sum_{j=0}^{\infty} E_{2j} \frac{X^{2j}}{(2j)!},
+\]
+for A215066 due to Folsom, Ono, and Rhoades~\cite{FOR13,FOR14} (see also Fine~\cite{Fin88}).
+Combined with the exact bidirectional Stirling transformation between $G_0(1 + X)$ and $G_0(e^t)$,
+we also give a self-contained mechanized verification of the all-prime shifted Gauss congruences
+$b(i + n p^r) \equiv b(i + n p^{r-1}) \pmod{p^r}$ and the sharp Euler-totient congruences
+$b(m + \varphi(k)) \equiv b(m) \pmod{k}$ for all $k \ge 1$ and $m \ge \max_{p^r \parallel k} r$,
+presented strictly as a concrete corollary of the general Stirling--Gauss congruence mechanism of
+Zarelua~\cite{Zar08} and Kallat~\cite{Kal26}.
+
+\subsection{Statement of main theorems}
+
+\begin{theorem}[Universal odd-cyclotomic Habiro identity and telescopings]\label{thm:odd}
+Let $R$ be a commutative ring, let $q \in R^\times$ be a unit, and let $N \ge 0$ be an integer.
+Define $u_n(q) = \prod_{k=0}^{n-1} (q^{2k+1} - 1)$,
+$v_n(q) = (-1)^n \prod_{k=0}^{n-1} (1 + (-q^{-1})^{k+1})$,
+$w_n(q) = q^{-(n+1)} \prod_{k=0}^{n-1} (1 + (-1)^{k+1} q^{-(k+1)})$, and
+$\phi_n(q) = q^{2n+1} \prod_{k=0}^{n-1} (q^{2k+1} - 1)$. Then
+\begin{equation}\label{eq:odd-habiro}
+\sum_{n=0}^{N} u_n(q) - \sum_{n=0}^{2N+1} v_n(q)
+  = \left(\prod_{k=0}^{N} (q^{2k+1} - 1)\right)
+    \sum_{j=0}^{N} q^{-(j+1)(2N+1)} \prod_{r=0}^{j-1} (1 + q^{2(r+1)}),
+\end{equation}
+\begin{equation}\label{eq:telescopings}
+1 + \sum_{n=0}^{N} w_n(q) = 2 \sum_{n=0}^{N} v_n(q) + v_{N+1}(q), \qquad
+1 + \sum_{n=0}^{N} \phi_n(q) = 2 \sum_{n=0}^{N} u_n(q) + u_{N+1}(q).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Universal two-parameter finite unimodal-rank Habiro duality]\label{thm:unimodal}
+Let $R$ be a commutative ring, let $x, p \in R^\times$ be units, and let $N \ge 0$ be an integer.
+Then
+\begin{equation}\label{eq:unimodal-duality}
+\begin{aligned}
+\sum_{n=0}^{N} (-1)^n x^{-(n+1)} \prod_{k=1}^{n} (1 + x^{-1} p^{-k})
+  &+ \sum_{n=0}^{N} p^{n+1} \prod_{k=1}^{n} (1 + x p^k)(1 + x^{-1} p^k) \\
+  &= x^{-1} \left(\prod_{k=1}^{N+1} (1 + x p^k)\right) \Omega_N(x, p),
+\end{aligned}
+\end{equation}
+where
+\[
+\Omega_N(x, p) = \sum_{k=0}^{N} (-1)^k x^{-2k} p^{-\binom{k+1}{2}}
+  \prod_{r=1}^{N-k} (1 + x^{-1} p^r).
+\]
+In particular:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item at $x = -1$, for every $p \in R^\times$ and $N \ge 0$,
+  \[
+  \sum_{n=0}^{N} p^{n+1} \prod_{k=1}^{n} (1 - p^k)^2
+    - \sum_{n=0}^{N} \prod_{k=1}^{n} (1 - p^{-k})
+    = -\left(\prod_{k=1}^{N+1} (1 - p^k)\right) \Omega_N(-1, p);
+  \]
+\item at $(x, p) = (1, -q)$, setting
+  $s_n(q) = (-1)^n q^{n+1} \prod_{k=1}^{n} (1 + (-1)^k q^k)^2$, for every $q \in R^\times$ and
+  $N \ge 0$,
+  \[
+  \sum_{n=0}^{N} v_n(q) - \sum_{n=0}^{N} s_n(q)
+    = \left(\prod_{k=1}^{N+1} (1 + (-q)^k)\right) \Omega_N(1, -q).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Root-of-unity coincidences and Peter Bala's conjectures]\label{thm:bala}
+The following identities hold.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textup{(Odd roots of unity.)} Over any commutative ring $R$, if $q \in R^\times$ obeys
+  $q^{2M+1} = 1$ with $0 \le M \le N$ and $g_0 = \sum_{n=0}^{N} u_n(q)$, then
+  $\sum_{n=0}^{2N+1} v_n(q) = \sum_{n=0}^{2N+1} s_n(q) = g_0$ and
+  $1 + \sum_{n=0}^{2N+1} w_n(q) = 1 + \sum_{n=0}^{N} \phi_n(q) = 2 g_0$.
+\item \textup{(Doubly-even roots of unity.)} Over any commutative ring $R$, if $q \in R^\times$
+  obeys $q^{2M} = -1$ with $1 \le M$ and $2M - 1 \le N$, and $g_1 = \sum_{n=0}^{N} v_n(q)$, then
+  $\sum_{n=0}^{N} s_n(q) = g_1$ and $1 + \sum_{n=0}^{N} w_n(q) = 2 g_1$.
+\item \textup{(Peter Bala's A207569 conjectures in $\mathbb{Z}[[X]]$ and $\mathbb{Q}[[X]]$.)} For
+  every $m \ge 0$, we have $a(m) \in \mathbb{Z}$; in $\mathbb{Z}[[X]]$ (at $q = 1 + X$) and in
+  $\mathbb{Q}[[X]]$, $[X^m] G_{1, K}(1 + X) = [X^m] G_{3, K}(1 + X) = a(m)$ for every $K \ge 2m$,
+  and $[X^m] G_{2, K}(1 + X) = [X^m] G_{4, K}(1 + X) = a(m)$ for every $K \ge m$.
+\item \textup{(Peter Bala's January 28, 2021 A215066 conjecture in $\mathbb{Q}[[t]]$.)} For every
+  $m \ge 0$, we have $m! [t^m] G_{1, K}(e^t) = m! [t^m] G_{3, K}(e^t) = b(m)$ for every
+  $K \ge 2m$, and $m! [t^m] G_{2, K}(e^t) = b(m)$ for every $K \ge m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[False theta series, Stirling bridge, Euler recurrence, and congruences]\label{thm:analytic}
+The following identities and congruences hold.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textup{(Rogers false-theta identity.)} Let $\psi_{24} \colon \mathbb{N} \to \{-1, 0, 1\}$
+  have period $24$ with $\psi_{24}(r) = 1$ for $r \equiv 1, 5, 7, 11 \pmod{24}$,
+  $\psi_{24}(r) = -1$ for $r \equiv 13, 17, 19, 23 \pmod{24}$, and $\psi_{24}(r) = 0$ otherwise.
+  For every real $u$ with $|u| < 1$,
+  \[
+  1 + \sum_{n=0}^{\infty} u^{n+1} \prod_{k=1}^{n} \bigl(1 + (-u)^k\bigr)
+    = \sum_{k=0}^{\infty} (-1)^{\lfloor k/2 \rfloor} u^{k(3k+1)/2} (1 + u^{2k+1})
+    = \sum_{r=0}^{\infty} \psi_{24}(r) u^{(r^2 - 1)/24}.
+  \]
+\item \textup{(Bidirectional Stirling bridge.)} For every $m \ge 0$, in terms of the Stirling
+  numbers $S(m, d)$ of the second kind and signed Stirling numbers $s(m, j)$ of the first kind,
+  \[
+  b(m) = \sum_{d=0}^{m} a(d)\, d!\, S(m, d), \qquad
+  m!\, a(m) = \sum_{j=0}^{m} s(m, j)\, b(j).
+  \]
+\item \textup{(Modulus-$24$ Euler recurrence and initial evaluation.)} The even Taylor
+  coefficients $E_{2j} = (2j)! [X^{2j}] ((\cos(5X) + \cos X) / \cos(6X))$ satisfy $E_0 = 2$ and
+  \[
+  E_{2(j+1)} = (-1)^{j+1} (5^{2j+2} + 1)
+    - \sum_{l=0}^{j} (-1)^{j+1-l} \binom{2j + 2}{2l} 36^{j+1-l} E_{2l} \qquad (j \ge 0),
+  \]
+  yielding $(E_0, E_2, E_4, E_6) = (2, 46, 7970, 3487246)$ and verifying the Folsom--Ono--Rhoades
+  relation $2 b(m) = 24^{-m} \sum_{j=0}^{m} \binom{m}{j} E_{2j}$ for $0 \le m \le 3$.
+\item \textup{(Shifted Gauss and sharp Euler-totient congruences, after Zarelua and Kallat.)}
+  Every $b(m)$ lies in $\mathbb{Z}$; for every prime $p \ge 2$, shift $i \ge 0$, and $n, r \ge 1$,
+  $b(i + n p^r) \equiv b(i + n p^{r-1}) \pmod{p^r}$; and for every $k \ge 1$ and
+  $m \ge \max_{p \mid k} v_p(k)$, $b(m + \varphi(k)) \equiv b(m) \pmod{k}$.
+\end{enumerate}
+\end{theorem}
+
+\section{The universal odd-cyclotomic Habiro identity}\label{sec:odd}
+
+Let $R$ be a commutative ring and $q \in R^\times$ a unit. Set
+$E_j(q) = \prod_{r=0}^{j-1} (1 + q^{2(r+1)})$ and recall
+$u_m(q) = \prod_{k=0}^{m-1} (q^{2k+1} - 1)$ and
+$v_n(q) = (-1)^n \prod_{k=0}^{n-1} (1 + (-q^{-1})^{k+1})$.
+
+\begin{lemma}[Consecutive-pair factorization of $G_1$]\label{lem:pair}
+For every $m \ge 0$,
+\[
+v_{2m}(q) = q^{-m(2m+1)} u_m(q) E_m(q), \qquad
+v_{2m}(q) + v_{2m+1}(q) = q^{-(m+1)(2m+1)} u_m(q) E_m(q).
+\]
+\end{lemma}
+
+\begin{proof}
+We prove the first formula by induction on $m$. It is immediate at $m = 0$. Passing from $m$ to
+$m + 1$ appends two factors (with $(-1)^{2m+2} = (-1)^{2m}$): the odd factor
+$1 + (-q^{-1})^{2m+1} = 1 - q^{-(2m+1)} = q^{-(2m+1)} (q^{2m+1} - 1)$ and the even factor
+$1 + (-q^{-1})^{2m+2} = 1 + q^{-(2m+2)} = q^{-(2m+2)} (1 + q^{2(m+1)})$. Since
+$m(2m + 1) + (2m + 1) + (2m + 2) = (m + 1)(2m + 3)$, multiplying out yields
+$v_{2m+2}(q) = q^{-(m+1)(2m+3)} u_{m+1}(q) E_{m+1}(q)$. For the pair sum, note that
+$v_{2m+1}(q) = -v_{2m}(q) (1 - q^{-(2m+1)})$, whence
+$v_{2m}(q) + v_{2m+1}(q) = q^{-(2m+1)} v_{2m}(q) = q^{-(m+1)(2m+1)} u_m(q) E_m(q)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+Write $S_M(q) = \sum_{j=0}^{M} q^{-(j+1)(2M+1)} E_j(q)$, so the right-hand side
+of~\eqref{eq:odd-habiro} is $u_{N+1}(q) S_N(q)$. We induct on $N \ge 0$. At $N = 0$, the
+left-hand side evaluates to $u_0(q) - v_0(q) - v_1(q) = 1 - 1 + (1 - q^{-1}) = 1 - q^{-1}$,
+matching $(q - 1) q^{-1} = 1 - q^{-1}$.
+
+Assume~\eqref{eq:odd-habiro} holds for $N$. Adding
+$u_{N+1}(q) - (v_{2N+2}(q) + v_{2N+3}(q))$ to both sides, applying Lemma~\ref{lem:pair} at
+$m = N + 1$ to rewrite $v_{2N+2}(q) + v_{2N+3}(q) = q^{-(N+2)(2N+3)} u_{N+1}(q) E_{N+1}(q)$, and
+factoring out $u_{N+1}(q)$ (since $u_{N+2}(q) = u_{N+1}(q) (q^{2N+3} - 1)$), it suffices to
+establish the telescoping identity
+\[
+(q^{2N+3} - 1) S_{N+1}(q) = S_N(q) + 1 - q^{-(N+2)(2N+3)} E_{N+1}(q).
+\]
+Expand $q^{2N+3} S_{N+1}(q)$ by separating $j = 0$ (which contributes
+$q^{2N+3} q^{-(2N+3)} E_0(q) = 1$) and shifting $j \mapsto j + 1$ on $1 \le j \le N + 1$:
+\[
+q^{2N+3} S_{N+1}(q) = 1 + \sum_{j=0}^{N} q^{-(j+1)(2N+3)} E_{j+1}(q).
+\]
+Similarly, separate $j = N + 1$ from $S_{N+1}(q)$:
+\[
+S_{N+1}(q) = \left(\sum_{j=0}^{N} q^{-(j+1)(2N+3)} E_j(q)\right)
+  + q^{-(N+2)(2N+3)} E_{N+1}(q).
+\]
+Subtracting the second equation from the first leaves the boundary terms
+$1 - q^{-(N+2)(2N+3)} E_{N+1}(q)$ together with the sum over $0 \le j \le N$ of
+\[
+q^{-(j+1)(2N+3)} \bigl(E_{j+1}(q) - E_j(q)\bigr)
+  = q^{-(j+1)(2N+3)} \cdot q^{2(j+1)} E_j(q) = q^{-(j+1)(2N+1)} E_j(q),
+\]
+since $E_{j+1}(q) = E_j(q) (1 + q^{2(j+1)})$ and $(j + 1)(2N + 3) - 2(j + 1) = (j + 1)(2N + 1)$.
+Summing over $0 \le j \le N$ recovers $S_N(q)$, completing the induction.
+
+For the two finite telescopings in~\eqref{eq:telescopings}, observe that for every $n \ge 0$,
+\begin{align*}
+v_n(q) + v_{n+1}(q)
+  &= (-1)^n \bigl(1 - (1 + (-q^{-1})^{n+1})\bigr)
+    \prod_{k=0}^{n-1} \bigl(1 + (-q^{-1})^{k+1}\bigr) \\
+  &= q^{-(n+1)} \prod_{k=0}^{n-1} \bigl(1 + (-q^{-1})^{k+1}\bigr) = w_n(q),
+\end{align*}
+because $-(-1)^n (-1)^{n+1} = (-1)^{2n+2} = 1$; and likewise
+\[
+u_n(q) + u_{n+1}(q) = \bigl(1 + (q^{2n+1} - 1)\bigr) u_n(q) = q^{2n+1} u_n(q) = \phi_n(q).
+\]
+Summing from $n = 0$ to $N$ and adding $1 = v_0(q) = u_0(q)$ yields both identities
+in~\eqref{eq:telescopings}.
+\end{proof}
+
+\section{Universal two-parameter finite unimodal-rank Habiro duality}\label{sec:unimodal}
+
+We now prove Theorem~\ref{thm:unimodal} over an arbitrary commutative ring $R$ and arbitrary units
+$x, p \in R^\times$. Denote the two summands by
+\[
+\ell_n(x, p) = (-1)^n x^{-(n+1)} \prod_{k=0}^{n-1} (1 + x^{-1} p^{-(k+1)}), \qquad
+r_n(x, p) = p^{n+1} P_n(x, p) Q_n(x, p),
+\]
+where $P_m(x, p) = \prod_{k=0}^{m-1} (1 + x p^{k+1})$ and
+$Q_m(x, p) = \prod_{r=0}^{m-1} (1 + x^{-1} p^{r+1})$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:unimodal}]
+First rewrite $\ell_m(x, p)$ in the basis $P_m(x, p)$: extracting $x^{-1} p^{-(k+1)}$ from each
+factor $1 + x^{-1} p^{-(k+1)} = x^{-1} p^{-(k+1)} (1 + x p^{k+1})$ and using
+$\sum_{k=0}^{m-1} (k + 1) = \binom{m+1}{2}$ gives, for every $m \ge 0$,
+\[
+\ell_m(x, p) = x^{-1} \cdot (-1)^m x^{-2m} p^{-\binom{m+1}{2}} P_m(x, p).
+\]
+Set $T_M(x, p) = \Omega_M(x, p) = \sum_{k=0}^{M} (-1)^k x^{-2k} p^{-\binom{k+1}{2}}
+Q_{M-k}(x, p)$, so the right-hand side of~\eqref{eq:unimodal-duality} is
+$x^{-1} P_{N+1}(x, p) T_N(x, p)$.
+
+We induct on $N \ge 0$. At $N = 0$, we have $\ell_0(x, p) + r_0(x, p) = x^{-1} + p$, while
+$x^{-1} (1 + x p) \cdot 1 = x^{-1} + p$. For the inductive step from $N$ to $N + 1$, since
+$P_{N+2} = P_{N+1} (1 + x p^{N+2})$,
+$\ell_{N+1} = x^{-1} P_{N+1} \cdot (-1)^{N+1} x^{-2(N+1)} p^{-\binom{N+2}{2}}$, and
+$r_{N+1} = x^{-1} P_{N+1} \cdot x p^{N+2} Q_{N+1}$, factoring out $x^{-1} P_{N+1}(x, p)$ reduces
+the step to
+\[
+(1 + x p^{N+2}) T_{N+1}(x, p)
+  = T_N(x, p) + x p^{N+2} Q_{N+1}(x, p) + (-1)^{N+1} x^{-2(N+1)} p^{-\binom{N+2}{2}}.
+\]
+Split $T_{N+1}$ at $k = N + 1$ (leaving the boundary term
+$(-1)^{N+1} x^{-2(N+1)} p^{-\binom{N+2}{2}}$ since $Q_0 = 1$), and split $x p^{N+2} T_{N+1}$ at
+$k = 0$ (leaving the boundary term $x p^{N+2} Q_{N+1}$) while shifting $k \mapsto k + 1$ on
+$1 \le k \le N + 1$. For each $0 \le k \le N$, since $x \cdot x^{-2(k+1)} = x^{-2k} \cdot x^{-1}$
+and $\binom{k+2}{2} = \binom{k+1}{2} + (k + 1)$ gives
+\[
+p^{N+2} \cdot p^{-\binom{k+2}{2}} = p^{-\binom{k+1}{2}} \cdot p^{N + 1 - k},
+\]
+the shifted summand at index $k + 1$ of $x p^{N+2} T_{N+1}$ equals
+\[
+-(-1)^k x^{-2k} p^{-\binom{k+1}{2}} \bigl(x^{-1} p^{N+1-k}\bigr) Q_{N-k}(x, p).
+\]
+Adding this to the index-$k$ term $(-1)^k x^{-2k} p^{-\binom{k+1}{2}} Q_{N+1-k}(x, p)$ of
+$T_{N+1}$ and rewriting $Q_{N+1-k} = Q_{N-k} (1 + x^{-1} p^{N+1-k})$ cancels the
+$x^{-1} p^{N+1-k}$ contribution identically, leaving the index-$k$ summand
+$(-1)^k x^{-2k} p^{-\binom{k+1}{2}} Q_{N-k}(x, p)$ of $T_N(x, p)$. Summing over $0 \le k \le N$
+completes the induction.
+
+Specializing to $x = -1$ (so $x^{-1} = -1$, $(-1)^n (-1)^{n+1} = (-1)^{2n+1} = -1$, and
+$(1 - p^k)(1 - p^k) = (1 - p^k)^2$) yields assertion~(a), a finite Habiro refinement of the
+Bryson--Ono--Pitman--Rhoades identity~\cite[Theorem~1.1]{BOPR12}. Specializing to $x = 1$ and
+$p = -q$ (so $p^{-1} = -q^{-1}$, $\ell_n(1, -q) = v_n(q)$, and
+$r_n(1, -q) = (-q)^{n+1} \prod_{k=1}^{n} (1 + (-q)^k)^2 = -s_n(q)$ since $(-1)^{n+1} = -(-1)^n$)
+yields assertion~(b).
+\end{proof}
+
+\section{Root-of-unity evaluations and resolution of Peter Bala's conjectures}\label{sec:bala}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bala}]
+\emph{Part}~(1). Suppose $q^{2M+1} = 1$ with $0 \le M \le N$; then $q^{-(2M+1)} = 1$ as well. The
+factor $k = M$ in $\prod_{k=0}^{N} (q^{2k+1} - 1)$ vanishes, so both the remainder of
+Theorem~\ref{thm:odd} and $u_{N+1}(q)$ vanish, giving $\sum_{n=0}^{2N+1} v_n(q) = g_0$ and
+$1 + \sum_{n=0}^{N} \phi_n(q) = 2 g_0$. Likewise, for $k = 2M \in \{0, \ldots, 2N + 1\}$, the
+factor $1 + (-q)^{2M+1} = 1 - q^{2M+1} = 0$ annihilates the remainder
+$(\prod_{k=1}^{2N+2} (1 + (-q)^k)) \Omega_{2N+1}(1, -q)$ of Theorem~\ref{thm:unimodal}(b), and
+the factor $1 + (-q^{-1})^{2M+1} = 1 - q^{-(2M+1)} = 0$ annihilates $v_{2N+2}(q)$. Hence
+$\sum_{n=0}^{2N+1} s_n(q) = \sum_{n=0}^{2N+1} v_n(q) = g_0$ and
+$1 + \sum_{n=0}^{2N+1} w_n(q) = 2 g_0$. (Over $\mathbb{C}$, this recovers at the universal ring
+level the odd-order root-of-unity equalities deduced from Folsom, Ki, Truong Vu, and
+Yang~\cite{FKVY17} and Lovejoy~\cite[eq.~(2.53)]{Lov21}.)
+
+\emph{Part}~(2). Suppose $q^{2M} = -1$ with $1 \le M$ and $2M - 1 \le N$; then $q^{-2M} = -1$ as
+well. At the even exponent $k + 1 = 2M$ (so $k = 2M - 1 \in \{0, \ldots, N\}$), we have
+$1 + (-q)^{2M} = 1 + q^{2M} = 0$ and $1 + (-q^{-1})^{2M} = 1 + q^{-2M} = 0$. Therefore both the
+remainder of Theorem~\ref{thm:unimodal}(b) and the boundary term $v_{N+1}(q)$ in
+Theorem~\ref{thm:odd} vanish, yielding $\sum_{n=0}^{N} s_n(q) = g_1$ and
+$1 + \sum_{n=0}^{N} w_n(q) = 2 g_1$ (compare~\cite{FKVY17} at $x = -1$, $p = -\zeta$ for
+primitive $4M$-th roots $\zeta \in \mathbb{C}$, where $\zeta^{2k+1} \ne 1$ for every $k \ge 0$ so
+$G_0(\zeta)$ and $G_4(\zeta)$ never terminate). Table~\ref{tab:cyclotomic} records the common
+cyclotomic values for small odd and doubly-even orders.
+
+\begin{table}[htbp]
+\centering
+\caption{Common terminating cyclotomic values of $G_0, \ldots, G_4$ at primitive odd roots
+$\zeta_d$ ($d = 1, 3, 5$) and of $G_1, G_2, G_3$ at primitive doubly-even roots $\zeta_d$
+($d = 4, 8, 12$).}\label{tab:cyclotomic}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Order $d$ & $\zeta_d = e^{2\pi i / d}$ & Coinciding series & Exact value in $\mathbb{Z}[\zeta_d]$ \\
+\midrule
+$1$ & $1$ & $G_0 = G_1 = G_2 = G_3 = G_4$ & $1$ \\
+$3$ & $e^{2\pi i / 3}$ & $G_0 = G_1 = G_2 = G_3 = G_4$ & $\zeta_3$ \\
+$5$ & $e^{2\pi i / 5}$ & $G_0 = G_1 = G_2 = G_3 = G_4$ & $1 - \zeta_5^3 + \zeta_5^4$ \\
+$4$ & $i$ & $G_1 = G_2 = G_3$ & $-i$ \\
+$8$ & $e^{2\pi i / 8}$ & $G_1 = G_2 = G_3$ & $1 - \zeta_8 - \zeta_8^2$ \\
+$12$ & $e^{2\pi i / 12}$ & $G_1 = G_2 = G_3$ & $1 + \zeta_{12} - 2\zeta_{12}^2 - \zeta_{12}^3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Parts}~(3) \emph{and}~(4). Let $R$ be any commutative ring and let $q \in (R[[X]])^\times$
+be any unit with constant term $[X^0] q = 1$; then $[X^0] q^{-1} = 1$ as well. For any
+$u \in R[[X]]$ with $[X^0] u = 1$:
+\begin{itemize}[leftmargin=2em]
+\item Each factor $u^{2k+1} - 1$ has zero constant term and is therefore divisible by $X$, whence
+  $X^n \mid \prod_{k=0}^{n-1} (u^{2k+1} - 1)$.
+\item In $\prod_{k=0}^{n-1} (1 + (-u)^{k+1})$, every even index $k = 2j$ contributes
+  $1 - u^{2j+1} \in X R[[X]]$, so induction on $n$ gives
+  $X^{\lfloor (n+1)/2 \rfloor} \mid \prod_{k=0}^{n-1} (1 + (-u)^{k+1})$.
+\item Squaring yields $X^{2 \lfloor (n+1)/2 \rfloor} \mid \prod_{k=0}^{n-1} (1 + (-u)^{k+1})^2$,
+  and hence $X^n \mid \prod_{k=0}^{n-1} (1 + (-u)^{k+1})^2$ because
+  $n \le 2 \lfloor (n + 1) / 2 \rfloor$.
+\end{itemize}
+Fix $m \ge 0$ and set $g_0(m) = [X^m] \sum_{n=0}^{m} u_n(q)$. By these divisibilities:
+\begin{itemize}[leftmargin=2em]
+\item In Theorem~\ref{thm:odd} at $N = m$, the remainder is divisible by $X^{m+1}$, so
+  $[X^m] \sum_{n=0}^{2m+1} v_n(q) = g_0(m)$. For any $K \ge 2m$, every index $n > 2m$ satisfies
+  $\lfloor (n + 1) / 2 \rfloor \ge m + 1$ and therefore $[X^m] v_n(q) = 0$, giving
+  $[X^m] \sum_{n=0}^{K} v_n(q) = g_0(m)$.
+\item In Theorem~\ref{thm:unimodal}(b) at $N = 2m + 1$, the remainder factor
+  $\prod_{k=1}^{2m+2} (1 + (-q)^k)$ is divisible by $X^{\lfloor (2m+3)/2 \rfloor} = X^{m+1}$, so
+  $[X^m] \sum_{n=0}^{2m+1} s_n(q) = [X^m] \sum_{n=0}^{2m+1} v_n(q) = g_0(m)$. Since
+  $[X^m] s_n(q) = 0$ for every $n > m$, we obtain $[X^m] \sum_{n=0}^{K} s_n(q) = g_0(m)$ for
+  every $K \ge m$.
+\item In~\eqref{eq:telescopings}, $[X^m] v_{K+1}(q) = 0$ for every $K \ge 2m$ and
+  $[X^m] u_{K+1}(q) = 0$ for every $K \ge m$, giving
+  $[X^m] (1 + \sum_{n=0}^{K} w_n(q)) = 2 g_0(m)$ for all $K \ge 2m$ and
+  $[X^m] (1 + \sum_{n=0}^{K} \phi_n(q)) = 2 g_0(m)$ for all $K \ge m$.
+\end{itemize}
+Specializing first to $R = \mathbb{Z}$ and $q = 1 + X$ (with inverse
+$\sum_{j \ge 0} (-1)^j X^j \in \mathbb{Z}[[X]]$) proves the integral identities in
+$\mathbb{Z}[[X]]$; specializing to $R = \mathbb{Q}$ and $q = 1 + X$ (and dividing the $G_3$ and
+$G_4$ identities by $2$) proves all four A207569 generating-function identities in
+$\mathbb{Q}[[X]]$, resolving Peter Bala's December~4, 2020 and January~29, 2021 conjectures; and
+specializing to $R = \mathbb{Q}$ and $q = \exp(t) \in (\mathbb{Q}[[t]])^\times$ (with
+$q^{-1} = \exp(-t)$ and multiplying $[t^m]$ by $m!$) resolves Peter Bala's January~28, 2021
+A215066 conjecture together with its $G_2(e^t)$ and $G_3(e^t)$ companions.
+\end{proof}
+
+\section{Modulus-24 false theta bridge, Stirling duality, and congruences}\label{sec:false-theta}
+
+\subsection{The modulus-24 Rogers pentagonal false-theta identity}
+
+Outside the unit disk ($|q| > 1$), write $u = q^{-1}$ with $|u| < 1$. Then
+$2 G_3(q) = 1 + \sum_{n=0}^{\infty} u^{n+1} \prod_{k=1}^{n} (1 + (-u)^k)$ converges absolutely
+and belongs to the family of pentagonal false theta functions of Rogers~\cite{Rog17}. For a
+self-contained elementary proof of Theorem~\ref{thm:analytic}(1), define for $|u| < 1$ and
+$k \ge 0$ the tail series
+\[
+T_k(u) = 1 + \sum_{n=0}^{\infty} (-1)^{kn} u^{(k+1)n + 2k + 1}
+  \prod_{j=0}^{n-1} \bigl(1 + (-u)^{k+j+1}\bigr).
+\]
+Using $1 + |u|^r \le e^{|u|^r}$, the finite products satisfy
+$\lvert\prod_{j=0}^{n-1} (1 + (-u)^{k+j+1})\rvert \le B := \exp(|u| / (1 - |u|))$ uniformly in
+$k$ and $n$, so $T_k(u)$ converges absolutely, obeys $|T_k(u)| \le 1 + B / (1 - |u|)$ uniformly
+in $k$, and starts at $T_0(u) = 1 + \sum_{n=0}^{\infty} u^{n+1} \prod_{j=1}^{n} (1 + (-u)^j)$.
+
+Isolate the $n = 0$ summand $u^{2k+1}$ of $T_k(u) - 1$, shift $n = m + 1$, and set
+$b_m = \prod_{j=0}^{m-1} (1 + (-u)^{k+j+2})$ and $g_m = (-1)^{km} u^{(k+1)m} b_m$:
+\[
+T_k(u) - 1 - u^{2k+1} = (-1)^k u^{3k+2} \bigl(1 + (-u)^{k+1}\bigr) \sum_{m=0}^{\infty} g_m.
+\]
+Splitting off $g_0 = 1$ in the first copy of $\sum_{m \ge 0} g_m$, shifting $m = r + 1$ there, and
+noting $(-u)^{k+1} = -(-1)^k u^{k+1}$ gives
+\[
+\bigl(1 + (-u)^{k+1}\bigr) \sum_{m=0}^{\infty} g_m
+  = 1 + (-1)^k u^{k+1} \sum_{r=0}^{\infty} (-1)^{kr} u^{(k+1)r} (b_{r+1} - b_r).
+\]
+Since $b_{r+1} - b_r = (-u)^{k+r+2} b_r = (-1)^{k+r+2} u^{k+r+2} b_r$, the sign simplifies via
+$(-1)^{2k + kr + r + 2} = (-1)^{(k+1)r}$ and the exponent simplifies via
+$(k + 1) + (k + 1)r + (k + r + 2) = (k + 2)r + 2(k + 1) + 1$, identifying the right-hand side as
+$T_{k+1}(u)$:
+\[
+T_k(u) = 1 + u^{2k+1} + (-1)^k u^{3k+2} T_{k+1}(u) \qquad (k \ge 0).
+\]
+Because $\sum_{j=0}^{k-1} (3j + 2) = k(3k + 1)/2$ and
+$\prod_{j=0}^{k-1} (-1)^j = (-1)^{\lfloor k/2 \rfloor}$, iterating $K$ steps gives
+\[
+T_0(u) = \sum_{k=0}^{K-1} (-1)^{\lfloor k/2 \rfloor} u^{k(3k+1)/2} (1 + u^{2k+1})
+  + (-1)^{\lfloor K/2 \rfloor} u^{K(3K+1)/2} T_K(u).
+\]
+Since $|T_K(u)|$ is uniformly bounded and $|u|^{K(3K+1)/2} \le |u|^K \to 0$ as $K \to \infty$, we
+obtain the pentagonal expansion
+\begin{align*}
+1 + \sum_{n=0}^{\infty} u^{n+1} \prod_{k=1}^{n} \bigl(1 + (-u)^k\bigr)
+  &= \sum_{k=0}^{\infty} (-1)^{\lfloor k/2 \rfloor} u^{k(3k+1)/2} (1 + u^{2k+1}) \\
+  &= 1 + u + u^2 + u^5 - u^7 - u^{12} - u^{15} - u^{22} + \dotsb.
+\end{align*}
+Finally, partitioning $\mathbb{N}$ into blocks $\{24m, 24m + 1, \ldots, 24m + 23\}$, the eight
+supported residues $r = 24m + a$ with $a \in \{1, 5, 7, 11\}$ ($\psi_{24} = 1$) and
+$a \in \{13, 17, 19, 23\}$ ($\psi_{24} = -1$) have $(r^2 - 1)/24$ equal respectively to the eight
+pentagonal exponents of $k = 4m, 4m + 1$ (sign $(-1)^{2m} = 1$) and $k = 4m + 2, 4m + 3$ (sign
+$(-1)^{2m+1} = -1$), matching the two absolutely convergent series block by block.
+
+\subsection{Bidirectional Stirling bridge and modulus-24 Euler recurrence}
+
+Because $G_0(e^t)$ is obtained from $G_0(1 + X) = \sum_{d \ge 0} a(d) X^d$ by substituting the
+formal series $X = e^t - 1$ of zero constant term, comparing $m! [t^m]$ on the degree-$m$
+polynomial truncation $\sum_{n=0}^{m} \prod_{k=0}^{n-1} ((1 + X)^{2k+1} - 1)$ and invoking the
+classical exponential generating function $m! [t^m] (e^t - 1)^d = d! S(m, d)$ (proved by formal
+differentiation) gives
+\[
+b(m) = \sum_{d=0}^{m} a(d)\, d!\, S(m, d) \qquad (m \ge 0).
+\]
+Multiplying by the signed Stirling number $s(m, j)$ (satisfying
+$\prod_{r=0}^{m-1} (x - r) = \sum_{j=0}^{m} s(m, j) x^j$) and applying the falling-factorial
+orthogonality $\sum_{j=0}^{m} s(m, j) S(j, d) = \delta_{m, d}$ inverts the relation to
+$m! a(m) = \sum_{j=0}^{m} s(m, j) b(j)$ for every $m \ge 0$, proving
+Theorem~\ref{thm:analytic}(2).
+
+Combined with Theorem~\ref{thm:bala}(4) and Theorem~\ref{thm:analytic}(1), substituting
+$u = e^{-t}$ ($t > 0$) into the modulus-$24$ false theta series yields
+$2 e^{-t/24} G_3(e^t) = \sum_{r=1}^{\infty} \psi_{24}(r) e^{-(t/24) r^2}$, whose radial
+Euler--Maclaurin expansion as $t \downarrow 0^+$ (Folsom, Ono, and Rhoades~\cite{FOR13,FOR14};
+Fine~\cite{Fin88}; Zagier~\cite{Zag01}) is governed by the Bernoulli generating function
+\[
+-\frac{\sum_{a=1}^{23} \psi_{24}(a) e^{a v}}{e^{24 v} - 1}
+  = \frac{e^v + e^{5v} + e^{7v} + e^{11v}}{e^{12v} + 1}
+  = \frac{\cosh(5v) + \cosh(v)}{\cosh(6v)}.
+\]
+Setting $v = i X$ defines the positive even Taylor coefficients $E_{2j}$ via
+\[
+\cos(6X) \sum_{l=0}^{\infty} E_{2l} \frac{X^{2l}}{(2l)!} = \cos(5X) + \cos X.
+\]
+Comparing the coefficients of $X^{2j+2}$ gives the recurrence of Theorem~\ref{thm:analytic}(3),
+with initial values $(E_0, E_2, E_4, E_6) = (2, 46, 7970, 3487246)$, matching the
+Folsom--Ono--Rhoades relation~\cite{FOR13,FOR14}
+$2 b(m) = 24^{-m} \sum_{j=0}^{m} \binom{m}{j} E_{2j}$ (verified in Lean for $0 \le m \le 3$,
+including $2 b(0) = E_0 = 2$; Table~\ref{tab:initial} records $a(m)$, $b(m)$, and $E_{2m}$ for
+$0 \le m \le 7$).
+
+\begin{table}[htbp]
+\centering
+\caption{Initial terms of A207569 ($a(m)$), A215066
+($b(m) = \sum_{d=0}^{m} a(d) d! S(m, d) = \frac{1}{2} \cdot 24^{-m}
+\sum_{j=0}^{m} \binom{m}{j} E_{2j}$), and the positive modulus-$24$ Euler coefficients $E_{2m}$
+for $0 \le m \le 7$.}\label{tab:initial}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+$m$ & $a(m)$ (A207569) & $b(m)$ (A215066) & $E_{2m}$ \\
+\midrule
+$0$ & $1$ & $1$ & $2$ \\
+$1$ & $1$ & $1$ & $46$ \\
+$2$ & $3$ & $7$ & $7970$ \\
+$3$ & $18$ & $127$ & $3487246$ \\
+$4$ & $151$ & $4315$ & $2849229890$ \\
+$5$ & $1640$ & $235831$ & $3741386059246$ \\
+$6$ & $21825$ & $18911467$ & $7205584123783010$ \\
+$7$ & $343763$ & $2091412807$ & $19133892392367261646$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shifted Gauss and sharp Euler-totient congruences}
+
+We conclude with a self-contained proof of Theorem~\ref{thm:analytic}(4), mechanizing the
+Stirling--Gauss congruence mechanism of Zarelua~\cite{Zar08} and Kallat~\cite{Kal26} directly
+from the integral Stirling representation
+\[
+b(m) = \sum_{d=0}^{D} a(d) \sum_{j=0}^{d} (-1)^{d-j} \binom{d}{j} j^m \in \mathbb{Z}
+  \qquad (0 \le m \le D),
+\]
+where $d! S(m, d) = \sum_{j=0}^{d} (-1)^{d-j} \binom{d}{j} j^m$ and $S(m, d) = 0$ for $d > m$.
+For any $A \ge B \ge 0$ and any modulus $q \in \mathbb{Z}$, choosing $D = A$ shows that
+$q \mid b(A) - b(B)$ whenever $q \mid j^A - j^B$ for every $j \in \mathbb{N}$:
+\begin{itemize}[leftmargin=2em]
+\item \emph{Shifted Gauss congruences.} Let $p \ge 2$ be prime, $i \ge 0$, and $n, r \ge 1$. For
+  $j = 0$, both powers vanish because $i + n p^r \ge i + n p^{r-1} \ge 1$. For $p \mid j$ with
+  $j \ge 1$, the bound $p^{r-1} \ge 2^{r-1} \ge r$ gives $i + n p^r \ge i + n p^{r-1} \ge r$, so
+  $p^r$ divides both $j^{i + n p^r}$ and $j^{i + n p^{r-1}}$. For $p \nmid j$, Euler's theorem
+  gives $j^{p^{r-1}(p-1)} \equiv 1 \pmod{p^r}$, hence $j^{p^r} \equiv j^{p^{r-1}} \pmod{p^r}$,
+  and raising to the $n$-th power and multiplying by $j^i$ yields
+  $p^r \mid j^{i + n p^r} - j^{i + n p^{r-1}}$.
+\item \emph{Sharp Euler-totient congruences.} Let $k \ge 1$ and
+  $m \ge \rho(k) := \max_{p \mid k} v_p(k)$. By pairwise coprimality of the maximal prime-power
+  divisors $p^r \parallel k$ ($r = v_p(k) \ge 1$), it suffices to verify
+  $p^r \mid j^{m + \varphi(k)} - j^m$ for each prime $p \mid k$ and each $j \in \mathbb{N}$. If
+  $p \mid j$, then $m + \varphi(k) \ge m \ge \rho(k) \ge r$, so $p^r$ divides both terms; if
+  $p \nmid j$, then $\varphi(p^r) \mid \varphi(k)$ and Euler's theorem gives
+  $j^{\varphi(k)} \equiv 1 \pmod{p^r}$, whence $j^{m + \varphi(k)} \equiv j^m \pmod{p^r}$. The
+  threshold $m \ge \rho(k)$ is sharp: for $k = 4$ ($\rho(4) = 2$, $\varphi(4) = 2$) one has
+  $b(3) - b(1) = 126 \equiv 2 \pmod{4}$ at $m = 1$ versus $b(4) - b(2) = 4308 \equiv 0 \pmod{4}$
+  at $m = 2$; for $k = 8$ ($\rho(8) = 3$, $\varphi(8) = 4$) one has
+  $b(6) - b(2) \equiv 4 \pmod{8}$ at $m = 2$ versus $b(7) - b(3) \equiv 0 \pmod{8}$ at $m = 3$;
+  and for $k = 9$ ($\rho(9) = 2$, $\varphi(9) = 6$) one has $b(7) - b(1) \equiv 6 \pmod{9}$ at
+  $m = 1$ versus $b(8) - b(2) \equiv 0 \pmod{9}$ at $m = 2$.
+\end{itemize}
+
+\section{Formalization in Lean 4}\label{sec:lean}
+
+All definitions, auxiliary lemmas, and theorems of this paper have been formalized and verified in
+Lean~4 with Mathlib in the standalone file \texttt{OeisA207569.lean} ($2{,}165$ lines), within the
+namespace \leandecl{OeisA207569}{47}. Every exported theorem depends only on the three standard
+axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero unproved
+assertions, zero custom axioms, and zero tactic expressions in public definitions or theorem
+types.
+
+\begin{sloppypar}\noindent
+The twenty-six exported definitions of \texttt{OeisA207569.lean}, listed in ascending line order,
+are
+\leandecl{oddHabiroTerm}{53},
+\leandecl{altInvHabiroTerm}{58},
+\leandecl{oddHabiroRemainder}{63},
+\leandecl{squaredHabiroTerm}{71},
+\leandecl{weightedInvHabiroTerm}{77},
+\leandecl{mockThetaPhiTerm}{83},
+\leandecl{unimodalDualLeft}{88},
+\leandecl{unimodalRankTerm}{94},
+\leandecl{unimodalHabiroRemainder}{103},
+\leandecl{a207569Int}{111},
+\leandecl{a207569}{118},
+\leandecl{balaGf1}{125},
+\leandecl{balaGf2}{132},
+\leandecl{balaGf3}{141},
+\leandecl{balaGf4}{151},
+\leandecl{a215066}{159},
+\leandecl{a215066Int}{166},
+\leandecl{balaA215066Egf1}{171},
+\leandecl{balaA215066Egf2}{180},
+\leandecl{balaA215066Egf3}{189},
+\leandecl{psi24}{199},
+\leandecl{formalCos}{206},
+\leandecl{eulerMod24}{213},
+\leandecl{stirlingSecond}{221},
+\leandecl{signedStirlingFirst}{230}, and
+\leandecl{maxPrimeExponent}{238}. The sixteen exported theorems correspond to
+Sections~\ref{sec:odd}--\ref{sec:false-theta} as summarized below:
+\end{sloppypar}
+\begin{itemize}[leftmargin=2em]
+\item Section~\ref{sec:odd} (Theorem~\ref{thm:odd}):\\
+  \leandecl{odd\_habiro\_identity}{310},
+  \leandecl{weighted\_inv\_habiro\_telescoping}{401},\\
+  \leandecl{mock\_theta\_phi\_telescoping}{433}.
+\item Section~\ref{sec:unimodal} (Theorem~\ref{thm:unimodal}):\\
+  \leandecl{unimodal\_habiro\_duality}{456},
+  \leandecl{bopr\_rank\_parity\_finite\_duality}{604},\\
+  \leandecl{bala\_g1\_eq\_g2\_finite}{636}.
+\item Section~\ref{sec:bala} (Theorem~\ref{thm:bala}):\\
+  \leandecl{five\_series\_eq\_at\_odd\_root\_of\_unity}{662},\\
+  \leandecl{three\_series\_eq\_at\_doubly\_even\_root\_of\_unity}{711},\\
+  \leandecl{bala\_conjectures\_formal\_int}{937},
+  \leandecl{bala\_a207569\_conjectures}{961},\\
+  \leandecl{bala\_a215066\_egf\_conjecture}{1017}.
+\item Section~\ref{sec:false-theta} (Theorem~\ref{thm:analytic} and initial values):\\
+  \leandecl{rogers\_mod24\_false\_theta}{1220},
+  \leandecl{a207569\_stirling\_bridge}{1649},\\
+  \leandecl{a215066\_shifted\_gauss\_and\_totient}{1864},
+  \leandecl{eulerMod24\_recurrence}{1970},\\
+  \leandecl{a207569\_and\_a215066\_initial\_values}{2075}.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{BOPR12}
+J.~Bryson, K.~Ono, S.~Pitman, and R.~C.~Rhoades, \emph{Unimodal sequences and quantum and mock
+modular forms}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{109} (2012), no.~40, 16063--16067,
+\url{https://doi.org/10.1073/pnas.1211964109}.
+
+\bibitem{Fin88}
+N.~J.~Fine, \emph{Basic Hypergeometric Series and Applications}, Math.\ Surveys Monogr., vol.~27,
+Amer.\ Math.\ Soc., Providence, RI, 1988, \url{https://doi.org/10.1090/surv/027}.
+
+\bibitem{FKVY17}
+A.~Folsom, C.~Ki, Y.~N.~Truong Vu, and B.~Yang, \emph{``Strange'' combinatorial quantum modular
+forms}, J.\ Number Theory \textbf{170} (2017), 315--346,
+\url{https://doi.org/10.1016/j.jnt.2016.06.005}.
+
+\bibitem{FOR13}
+A.~Folsom, K.~Ono, and R.~C.~Rhoades, \emph{Mock theta functions and quantum modular forms},
+Forum Math.\ Pi \textbf{1} (2013), Art.~e2, 27~pp., \url{https://doi.org/10.1017/fmp.2013.3}.
+
+\bibitem{FOR14}
+A.~Folsom, K.~Ono, and R.~C.~Rhoades, \emph{Ramanujan's radial limits}, in \emph{Ramanujan 125},
+Contemp.\ Math., vol.~627, Amer.\ Math.\ Soc., Providence, RI, 2014, pp.~91--102,
+\url{https://doi.org/10.1090/conm/627/12534}.
+
+\bibitem{Hab02}
+K.~Habiro, \emph{On the quantum $\mathrm{sl}_2$ invariants of knots and integral homology
+spheres}, in \emph{Invariants of Knots and 3-Manifolds} (Kyoto, 2001), Geom.\ Topol.\ Monogr.,
+vol.~4, Geom.\ Topol.\ Publ., Coventry, 2002, pp.~55--68,
+\url{https://doi.org/10.2140/gtm.2002.4.55}.
+
+\bibitem{Hab04}
+K.~Habiro, \emph{Cyclotomic completions of polynomial rings}, Publ.\ Res.\ Inst.\ Math.\ Sci.\
+\textbf{40} (2004), no.~4, 1127--1146, \url{https://doi.org/10.2977/prims/1145475444}.
+
+\bibitem{Han12a}
+P.~D.~Hanna, \emph{Sequence A207569 in The On-Line Encyclopedia of Integer Sequences}, published
+electronically at \url{https://oeis.org/A207569}, 2012.
+
+\bibitem{Han12b}
+P.~D.~Hanna, \emph{Sequence A215066 in The On-Line Encyclopedia of Integer Sequences}, published
+electronically at \url{https://oeis.org/A215066}, 2012.
+
+\bibitem{HL15}
+K.~Hikami and J.~Lovejoy, \emph{Torus knots and quantum modular forms}, Res.\ Math.\ Sci.\
+\textbf{2} (2015), Art.~2, 15~pp., \url{https://doi.org/10.1186/s40687-014-0016-3}.
+
+\bibitem{HJ21}
+H.-K.~Hwang and E.~Y.~Jin, \emph{Asymptotics and statistics on Fishburn matrices and their
+generalizations}, J.\ Combin.\ Theory Ser.~A \textbf{180} (2021), Art.~105413,
+\url{https://doi.org/10.1016/j.jcta.2021.105413}.
+
+\bibitem{Kal26}
+A.~Kallat, \emph{A proof of Bala's congruence conjectures for A158690}, preprint (2026),
+arXiv:2609.07238, \url{https://arxiv.org/abs/2609.07238}.
+
+\bibitem{Lov12}
+J.~Lovejoy, \emph{Ramanujan-type partial theta identities and conjugate Bailey pairs}, Ramanujan
+J.\ \textbf{29} (2012), no.~1--3, 51--67, \url{https://doi.org/10.1007/s11139-011-9356-4}.
+
+\bibitem{Lov21}
+J.~Lovejoy, \emph{Quantum $q$-series identities}, Hardy--Ramanujan J.\ \textbf{44} (2021), 61--73,
+\url{https://doi.org/10.46298/hrj.2022.8930}.
+
+\bibitem{Rog17}
+L.~J.~Rogers, \emph{On two theorems of combinatory analysis and some allied identities}, Proc.\
+London Math.\ Soc.\ (2) \textbf{16} (1917), no.~1, 315--336,
+\url{https://doi.org/10.1112/plms/s2-16.1.315}.
+
+\bibitem{Zag01}
+D.~Zagier, \emph{Vassiliev invariants and a strange identity related to the Dedekind
+eta-function}, Topology \textbf{40} (2001), no.~5, 945--960,
+\url{https://doi.org/10.1016/S0040-9383(00)00005-7}.
+
+\bibitem{Zar08}
+A.~V.~Zarelua, \emph{On congruences for the traces of powers of some matrices}, Proc.\ Steklov
+Inst.\ Math.\ \textbf{263} (2008), no.~1, 78--98,
+\url{https://doi.org/10.1134/S008154380804007X}.
+
+\end{thebibliography}
+
+\end{document}
