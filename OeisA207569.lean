@@ -1458,17 +1458,17 @@ private lemma exp_sub_one_pow_coeff (d m : ℕ) :
   | succ m ih =>
     rcases d with _ | d
     · simp [stirlingSecond, PowerSeries.coeff_one]
-    · have hderiv : PowerSeries.derivative ℚ ((PowerSeries.exp ℚ - 1) ^ (d + 1)) =
+    · have hderiv : PowerSeries.derivative ((PowerSeries.exp ℚ - 1) ^ (d + 1)) =
           PowerSeries.C ((d + 1 : ℕ) : ℚ) *
             ((PowerSeries.exp ℚ - 1) ^ (d + 1) + (PowerSeries.exp ℚ - 1) ^ d) := by
-        have hd1 : PowerSeries.derivative ℚ (PowerSeries.exp ℚ - 1) =
+        have hd1 : PowerSeries.derivative (PowerSeries.exp ℚ - 1) =
             (PowerSeries.exp ℚ - 1) + 1 := by
           rw [map_sub, PowerSeries.derivative_exp, PowerSeries.derivative_one, sub_zero]
           ring
         have hpow : ∀ k : ℕ,
-            PowerSeries.derivative ℚ ((PowerSeries.exp ℚ - 1) ^ k) =
+            PowerSeries.derivative ((PowerSeries.exp ℚ - 1) ^ k) =
               PowerSeries.C (k : ℚ) * (PowerSeries.exp ℚ - 1) ^ (k - 1) *
-                PowerSeries.derivative ℚ (PowerSeries.exp ℚ - 1) := by
+                PowerSeries.derivative (PowerSeries.exp ℚ - 1) := by
           intro k
           induction k with
           | zero => simp
